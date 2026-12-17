@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kiwi-caption-check"
+version = "0.1.0"
+description = "Offline SRT linting for Cantonese and Traditional Chinese subtitles"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/kiwi-kwan/kiwi-caption-check"
+Issues = "https://github.com/kiwi-kwan/kiwi-caption-check/issues"
+
+[project.scripts]
+kiwi-caption-check = "kiwi_caption_check.__main__:main"
+
+[tool.setuptools]
+packages = ["kiwi_caption_check"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+cache_dir = "temp/pytest-cache"
