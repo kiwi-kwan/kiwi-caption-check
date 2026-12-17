@@ -74,16 +74,23 @@ def check_srt(
     terms: tuple[str, ...] = (),
     max_columns: int | None = None,
     gap_ms: int | None = 250,
+    min_duration_ms: int | None = None,
+    max_columns_per_second: int | None = None,
 ) -> list[Finding]:
     """Return review suggestions. Line numbers start at one, before tag removal.
 
     Use gap_ms=None to skip linguistic checks across cues. Timing and width
-    checks remain active. A break belongs to the line on its left.
+    checks remain active. A break belongs to the line on its left. Duration
+    and reading-rate checks are opt-in and point to the cue's timing line.
     """
     if max_columns is not None and max_columns <= 0:
         raise ValueError("max_columns must be positive")
     if gap_ms is not None and gap_ms < 0:
         raise ValueError("gap_ms cannot be negative")
+    for name, limit in (("min_duration_ms", min_duration_ms),
+                        ("max_columns_per_second", max_columns_per_second)):
+        if limit is not None and (type(limit) is not int or limit <= 0):
+            raise ValueError(f"{name} must be a positive integer")
     findings = []
     previous = None
     latest_end = 0
@@ -102,6 +109,20 @@ def check_srt(
             elif cue.start < latest_end:
                 findings.append(Finding(
                     "overlap", cue.number, cue.timing_line, "An earlier cue is still visible."
+                ))
+        duration = cue.end - cue.start
+        if min_duration_ms is not None and duration < min_duration_ms:
+            findings.append(Finding(
+                "short-duration", cue.number, cue.timing_line,
+                f"Visible for {duration} ms, minimum {min_duration_ms} ms."
+            ))
+        if max_columns_per_second is not None:
+            columns = sum(display_width(line) for line in cue.lines)
+            # Compare exact products so a rounded speed never masks a finding.
+            if columns * 1000 > max_columns_per_second * duration:
+                findings.append(Finding(
+                    "reading-rate", cue.number, cue.timing_line,
+                    f"{columns} columns in {duration} ms, limit {max_columns_per_second} columns/s."
                 ))
         for i, line in enumerate(cue.lines):
             line_number = cue.timing_line + 1 + i

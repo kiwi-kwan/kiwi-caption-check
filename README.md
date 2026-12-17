@@ -39,6 +39,27 @@ Then try it on your own UTF-8 SRT file.
 kiwi-caption-check my-film.srt --term 尖沙咀 --term "Hong Kong" --max-columns 36
 ```
 
+## Find captions that flash past
+
+Try [a three-cue example](examples/pace.srt). The first cue shows six Chinese
+characters in 400 ms. To check both display time and reading rate, run
+
+```sh
+python -m kiwi_caption_check examples/pace.srt --min-duration-ms 600 --max-columns-per-second 22 --json
+```
+
+Cue 1 triggers `short-duration` and `reading-rate` on timing line 2. Its
+12 display columns in 0.4 seconds work out to 30 columns per second.
+Both checks are optional. Choose thresholds for your audience and try
+watching the flagged cues at normal speed before editing.
+
+- The duration check flags cues shorter than the requested number of milliseconds.
+- The rate check sums all visible lines using the same column estimate as
+  `--max-columns`. It excludes formatting tags and line breaks. The comparison
+  uses exact milliseconds. A cue exactly at either limit passes.
+- In Python use `check_srt(text, min_duration_ms=600, max_columns_per_second=22)`.
+  Both limits accept positive integers. Omit either to disable its check.
+
 ## Review settings
 
 - **Breaks** are checked inside each cue and between successive cues with a

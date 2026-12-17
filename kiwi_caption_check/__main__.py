@@ -18,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("path", type=Path, help="numbered SRT file")
     parser.add_argument("--term", action="append", default=[], help="protect a phrase (repeatable)")
     parser.add_argument("--max-columns", type=int, help="maximum estimated line width")
+    parser.add_argument("--min-duration-ms", type=int, help="minimum cue duration in milliseconds")
+    parser.add_argument("--max-columns-per-second", type=int, help="maximum estimated reading rate for the whole cue")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--gap-ms", type=int, default=250, help="maximum cue gap in ms (default 250)")
     group.add_argument("--within-cue", action="store_true", help="skip breaks between cues")
@@ -28,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
             args.path.read_text(encoding="utf-8-sig"),
             terms=tuple(args.term),
             max_columns=args.max_columns,
+            min_duration_ms=args.min_duration_ms,
+            max_columns_per_second=args.max_columns_per_second,
             gap_ms=None if args.within_cue else args.gap_ms,
         )
     except (OSError, ValueError) as exc:
